@@ -1,0 +1,13 @@
+# Ignorar archivos locales del IDE y dependencias
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.env
+vendor
+/vendor/
+/node_modules/
+.env.*
+!.env.example
+*.log
+.DS_Store
