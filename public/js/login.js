@@ -75,7 +75,7 @@ function verificarParametrosOAuth() {
   window.history.replaceState({}, document.title, window.location.pathname);
 }
 
-function handleLoginSubmit(event) {
+async function handleLoginSubmit(event) {
   event.preventDefault();
   const form = event.target;
 
@@ -88,34 +88,92 @@ function handleLoginSubmit(event) {
   const passInput = document.getElementById("login-password");
   const emailOUser = emailInput.value.trim().toLowerCase();
   const pass = passInput.value;
+  const btnSubmit = document.getElementById("btn-login-submit");
 
-  // Cargar administradores actualizados desde localStorage o storage.js
-  const listaAdmin = JSON.parse(localStorage.getItem("admin_datos")) || (typeof administrador !== "undefined" ? administrador : []);
+  if (btnSubmit) btnSubmit.disabled = true;
 
-  const adminEncontrado = listaAdmin.find(a => 
-    (a.email.toLowerCase() === emailOUser || (a.nombre && a.nombre.toLowerCase() === emailOUser)) && 
-    a.contrasena === pass
-  );
+  try {
+    // 1. Intentar autenticación contra backend PHP si no estamos en file://
+    if (window.location.protocol !== "file:") {
+      try {
+        const respuesta = await fetch("api/auth.php?accion=login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ email: emailOUser, password: pass })
+        });
 
-  if (adminEncontrado) {
-    localStorage.setItem("is_logged_in", "true");
-    localStorage.setItem("active_user", JSON.stringify(adminEncontrado));
-    if (typeof limpiarAutosave === "function") limpiarAutosave(AUTOSAVE_KEY_LOGIN);
+        const payload = await respuesta.json().catch(() => null);
 
-    mostrarToast("¡Bienvenido, " + adminEncontrado.nombre + "! Redirigiendo...", "success");
+        if (respuesta.ok && payload && payload.exito && payload.datos) {
+          const sesion = typeof guardarSesionUsuario === "function"
+            ? guardarSesionUsuario(payload.datos)
+            : (() => {
+                const u = { ...payload.datos, rol: payload.datos.rol || "socio" };
+                localStorage.setItem("is_logged_in", "true");
+                localStorage.setItem("active_user", JSON.stringify(u));
+                return u;
+              })();
 
-    setTimeout(() => {
-      window.location.href = "dashboard.html";
-    }, 600);
-  } else {
-    // Feedback accesible
-    const errorEl = document.getElementById("err-login-password");
-    if (errorEl) {
-      errorEl.textContent = "Credenciales incorrectas. Verifica tu correo y contraseña.";
+          if (typeof limpiarAutosave === "function") limpiarAutosave(AUTOSAVE_KEY_LOGIN);
+          mostrarToast("¡Bienvenido, " + sesion.nombre + "! Redirigiendo...", "success");
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 600);
+          return;
+        }
+
+        if (payload && payload.exito === false && (respuesta.status === 401 || respuesta.status === 403 || respuesta.status === 400)) {
+          const errorEl = document.getElementById("err-login-password");
+          if (errorEl) {
+            errorEl.textContent = payload.mensaje || "Credenciales incorrectas. Verifica tu correo y contraseña.";
+          }
+          passInput.classList.add("field-invalid");
+          passInput.focus();
+          mostrarToast(payload.mensaje || "Acceso denegado: credenciales incorrectas.", "error");
+          return;
+        }
+      } catch (errApi) {
+        // Si no hay PHP disponible (ej. servidor estático), continuamos con respaldo local
+      }
     }
-    passInput.classList.add("field-invalid");
-    passInput.focus();
-    mostrarToast("Acceso denegado: credenciales incorrectas.", "error");
+
+    // 2. Respaldo local (file:// o entorno sin PHP)
+    const listaAdmin = JSON.parse(localStorage.getItem("admin_datos")) || (typeof administrador !== "undefined" ? administrador : []);
+
+    const usuarioEncontrado = listaAdmin.find(a =>
+      (a.email && a.email.toLowerCase() === emailOUser || (a.nombre && a.nombre.toLowerCase() === emailOUser)) &&
+      a.contrasena === pass
+    );
+
+    if (usuarioEncontrado) {
+      const sesion = typeof guardarSesionUsuario === "function"
+        ? guardarSesionUsuario(usuarioEncontrado)
+        : (() => {
+            const u = { ...usuarioEncontrado, rol: usuarioEncontrado.rol || "socio" };
+            localStorage.setItem("is_logged_in", "true");
+            localStorage.setItem("active_user", JSON.stringify(u));
+            return u;
+          })();
+
+      if (typeof limpiarAutosave === "function") limpiarAutosave(AUTOSAVE_KEY_LOGIN);
+
+      mostrarToast("¡Bienvenido, " + sesion.nombre + "! Redirigiendo...", "success");
+
+      setTimeout(() => {
+        window.location.href = "dashboard.html";
+      }, 600);
+    } else {
+      const errorEl = document.getElementById("err-login-password");
+      if (errorEl) {
+        errorEl.textContent = "Credenciales incorrectas. Verifica tu correo y contraseña.";
+      }
+      passInput.classList.add("field-invalid");
+      passInput.focus();
+      mostrarToast("Acceso denegado: credenciales incorrectas.", "error");
+    }
+  } finally {
+    if (btnSubmit) btnSubmit.disabled = false;
   }
 }
 

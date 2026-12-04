@@ -142,6 +142,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   pintarDatosUsuarioActivo();
 
+  if (typeof sincronizarSesionServidor === "function") {
+    sincronizarSesionServidor().then((usuarioActualizado) => {
+      if (usuarioActualizado) pintarDatosUsuarioActivo();
+    });
+  }
+
   // Clics del menú lateral -> cargador maestro
   document.querySelectorAll(".sidebar-link[data-tab]").forEach(btn => {
     btn.addEventListener("click", () => cargarSeccion(btn.dataset.tab));
@@ -174,11 +180,22 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function pintarDatosUsuarioActivo() {
-  const user = JSON.parse(localStorage.getItem("active_user"));
+  const user = typeof obtenerUsuarioActivo === "function"
+    ? obtenerUsuarioActivo()
+    : JSON.parse(localStorage.getItem("active_user"));
   if (!user) return;
 
-  document.getElementById("current-user-name").innerText = user.nombre;
-  document.getElementById("topbar-user-display").innerText = user.nombre.split(" ")[0];
+  const nombreEl = document.getElementById("current-user-name");
+  const topbarNameEl = document.getElementById("topbar-user-display");
+  const rolEl = document.getElementById("current-user-role");
+
+  if (nombreEl) nombreEl.innerText = user.nombre || "Usuario";
+  if (topbarNameEl) topbarNameEl.innerText = (user.nombre || "Usuario").split(" ")[0];
+  if (rolEl) {
+    rolEl.innerText = typeof etiquetaRol === "function"
+      ? etiquetaRol(user.rol)
+      : (user.rol || "Socio");
+  }
 
   const currentAvatar = document.getElementById("current-user-avatar");
   const topbarAvatar = document.getElementById("topbar-avatar");
@@ -188,7 +205,7 @@ function pintarDatosUsuarioActivo() {
     if (currentAvatar) currentAvatar.innerHTML = imgHtml;
     if (topbarAvatar) topbarAvatar.innerHTML = imgHtml;
   } else {
-    const iniciales = user.nombre.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+    const iniciales = (user.nombre || "U").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
     if (currentAvatar) currentAvatar.innerText = iniciales;
     if (topbarAvatar) topbarAvatar.innerText = iniciales;
   }
@@ -201,6 +218,17 @@ function toggleSidebar() {
 async function handleLogout() {
   const confirmado = await confirmarAccion("¿Estás seguro de que deseas cerrar sesión de forma segura?");
   if (!confirmado) return;
+
+  if (window.location.protocol !== "file:") {
+    try {
+      await fetch("api/auth.php?accion=logout", {
+        method: "POST",
+        credentials: "same-origin"
+      });
+    } catch (e) {
+      // Continuar con limpieza local si el servidor no responde
+    }
+  }
 
   localStorage.removeItem("is_logged_in");
   localStorage.removeItem("active_user");

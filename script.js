@@ -239,10 +239,17 @@ function comprobarEstadoSesion() {
   if (logged === "true") {
     const user = JSON.parse(localStorage.getItem("active_user"));
     
-    // Pintamos los datos en la barra lateral y superior del Admin
+    // Pintamos los datos en la barra lateral y superior
     if (user) {
       document.getElementById("current-user-name").innerText = user.nombre;
       document.getElementById("topbar-user-display").innerText = user.nombre.split(" ")[0];
+      const roleEl = document.getElementById("current-user-role");
+      if (roleEl) {
+        const rolNorm = String(user.rol || "socio").trim().toLowerCase();
+        roleEl.innerText = (rolNorm === "admin" || rolNorm === "administrador")
+          ? "Administrador"
+          : (rolNorm.startsWith("recep") ? "Recepcionista" : "Socio");
+      }
       const iniciales = user.nombre.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
       document.getElementById("current-user-avatar").innerText = iniciales;
       document.getElementById("topbar-avatar").innerText = iniciales;
@@ -842,17 +849,23 @@ function handleProfileUpdate(event) {
   const email = document.getElementById("conf-email").value.trim();
   const pass = document.getElementById("conf-password").value;
 
-  // Modificamos al admin en memoria
-  administrador[0].nombre = nombre;
-  administrador[0].email = email;
+  const user = JSON.parse(localStorage.getItem("active_user")) || administrador[0];
+  const idx = administrador.findIndex(u =>
+    (user && user.email && u.email && u.email.toLowerCase() === user.email.toLowerCase()) ||
+    (user && u.id && u.id === user.id)
+  );
+  const targetIdx = idx >= 0 ? idx : 0;
+
+  administrador[targetIdx].nombre = nombre;
+  administrador[targetIdx].email = email;
+  administrador[targetIdx].rol = (user && user.rol) || administrador[targetIdx].rol || "socio";
   if (pass !== "") {
-    administrador[0].contrasena = pass;
+    administrador[targetIdx].contrasena = pass;
   }
 
-  // Guardamos cambios
-  localStorage.setItem("active_user", JSON.stringify(administrador[0]));
+  localStorage.setItem("active_user", JSON.stringify(administrador[targetIdx]));
   guardarBD();
-  alert("Datos de perfil del administrador actualizados con éxito.");
+  alert("Datos de perfil actualizados con éxito.");
   comprobarEstadoSesion();
 }
 

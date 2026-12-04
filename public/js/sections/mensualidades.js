@@ -74,6 +74,11 @@ function handlePagoSubmit(event) {
 }
 
 async function deletePago(id) {
+  if (typeof puedeUI === "function" && !puedeUI("pagos.anular")) {
+    mostrarToast("Solo un administrador puede anular pagos.", "error");
+    return;
+  }
+
   const confirmado = await confirmarAccion("¿Deseas anular esta transacción de pago de mensualidad?");
   if (!confirmado) return;
 
@@ -102,9 +107,7 @@ function renderizarListaPagos() {
         <td style="font-weight:bold; color:var(--success);">${formatearMoneda(p.monto)}</td>
         <td>${p.metodo}</td>
         <td>${p.fecha}</td>
-        <td>
-          <button class="btn-dash btn-dash-danger btn-dash-sm" onclick="deletePago(${p.id})"><i class="ti ti-trash"></i></button>
-        </td>
+        <td>${typeof puedeUI !== "function" || puedeUI("pagos.anular") ? `<button class="btn-dash btn-dash-danger btn-dash-sm" onclick="deletePago(${p.id})"><i class="ti ti-trash"></i></button>` : ""}</td>
       </tr>
     `;
   }).join('');

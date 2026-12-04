@@ -34,16 +34,45 @@ function handleProfileUpdate(event) {
   }
 
   const nombre = document.getElementById("conf-nombre").value.trim();
-  const email = document.getElementById("conf-email").value.trim();
+  const email = document.getElementById("conf-email").value.trim().toLowerCase();
   const pass = document.getElementById("conf-password").value;
 
-  administrador[0].nombre = nombre;
-  administrador[0].email = email;
-  if (pass !== "") administrador[0].contrasena = pass;
+  const usuarioActivo = typeof obtenerUsuarioActivo === "function"
+    ? obtenerUsuarioActivo()
+    : (JSON.parse(localStorage.getItem("active_user")) || administrador[0]);
 
-  localStorage.setItem("active_user", JSON.stringify(administrador[0]));
+  const rolActual = typeof normalizarRol === "function"
+    ? normalizarRol(usuarioActivo && usuarioActivo.rol)
+    : ((usuarioActivo && usuarioActivo.rol) || "socio");
+
+  let listaUsuarios = JSON.parse(localStorage.getItem("admin_datos")) || administrador;
+  const idx = listaUsuarios.findIndex(u =>
+    (usuarioActivo && usuarioActivo.email && u.email && u.email.toLowerCase() === usuarioActivo.email.toLowerCase()) ||
+    (usuarioActivo && u.id && u.id === usuarioActivo.id)
+  );
+
+  const actualizado = {
+    ...(idx >= 0 ? listaUsuarios[idx] : usuarioActivo),
+    nombre,
+    email,
+    rol: rolActual
+  };
+  if (pass !== "") actualizado.contrasena = pass;
+
+  if (idx >= 0) {
+    listaUsuarios[idx] = actualizado;
+  } else {
+    listaUsuarios.push(actualizado);
+  }
+  administrador = listaUsuarios;
+
+  if (typeof guardarSesionUsuario === "function") {
+    guardarSesionUsuario(actualizado);
+  } else {
+    localStorage.setItem("active_user", JSON.stringify(actualizado));
+  }
   guardarBD();
-  mostrarToast("Datos de perfil del administrador actualizados con éxito.", "success");
+  mostrarToast("Datos de perfil actualizados con éxito.", "success");
   document.getElementById("conf-password").value = "";
 
   pintarDatosUsuarioActivo();

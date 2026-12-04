@@ -8,7 +8,7 @@ Servidor base: `http://localhost/iron-habit/`
 
 ## 1. Registro Exitoso (HTTP 201 Created)
 
-Crea un nuevo usuario en la base de datos MySQL con contraseña cifrada mediante bcrypt (`PASSWORD_DEFAULT`) y rol por defecto `Recepcionista`.
+Crea un nuevo usuario en la base de datos MySQL con contraseña cifrada mediante bcrypt (`PASSWORD_DEFAULT`) y rol por defecto `socio`.
 
 ### Comando (Bash / Git Bash)
 ```bash
@@ -117,7 +117,7 @@ Content-Type: application/json; charset=utf-8
 X-Content-Type-Options: nosniff
 Set-Cookie: PHPSESSID=glem479647snjtdtdcplp6ph42; path=/; HttpOnly; SameSite=Lax
 
-{"exito":true,"mensaje":"Autenticación satisfactoria.","usuario":{"id":2,"nombre":"Yerson Valera","email":"y@test.com","rol":"Recepcionista"}}
+{"exito":true,"mensaje":"Autenticación satisfactoria.","usuario":{"id":2,"nombre":"Yerson Valera","email":"y@test.com","rol":"socio","id_socio":null}}
 ```
 
 ---
@@ -234,7 +234,7 @@ SELECT id, nombre, email, password_hash, rol, estado FROM usuarios WHERE email =
 ### Registro Obtenido en MySQL
 | id | nombre | email | password_hash | rol | estado |
 |---|---|---|---|---|---|
-| 2 | Yerson Valera | y@test.com | `$2y$10$xB05HC44rO21ujKNLe8sQe7Cnl6HOitNa8rqOR9.lZbSNAyZm/QdC` | Recepcionista | Activo |
+| 2 | Yerson Valera | y@test.com | `$2y$10$xB05HC44rO21ujKNLe8sQe7Cnl6HOitNa8rqOR9.lZbSNAyZm/QdC` | socio | Activo |
 
 - El prefijo `$2y$` certifica que la contraseña está procesada con el algoritmo bcrypt mediante la función nativa `password_hash()` de PHP con coste adaptativo (10 rondas por defecto).
 - En ningún momento se almacena ni se expone la contraseña en texto plano.

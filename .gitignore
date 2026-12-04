@@ -1,4 +1,4 @@
-# Ignorar archivos locales del IDE y dependencias
+# Ignorar archivos locales del IDE y dependencias confidenciales
 .vscode/
 .idea/
 *.log
@@ -11,3 +11,4 @@ vendor
 !.env.example
 *.log
 .DS_Store
+config.php

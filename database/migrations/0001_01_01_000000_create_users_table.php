@@ -18,8 +18,8 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
 
-            // Rol del usuario: define permisos (admin elimina; recepcionista no).
-            $table->enum('rol', ['admin', 'recepcionista'])->default('recepcionista');
+            // Rol del usuario: define permisos (admin, recepcion, socio).
+            $table->enum('rol', ['admin', 'recepcion', 'socio'])->default('socio');
             
             $table->rememberToken();
             $table->timestamps();

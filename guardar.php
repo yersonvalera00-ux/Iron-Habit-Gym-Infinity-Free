@@ -1,79 +1,52 @@
 <?php
+declare(strict_types=1);
 
-
-//  =============================================================
-// GUARDAR SOCIO — Iron Habit Gym
-// Recibe los datos del formulario de Socios (JS → fetch → aquí)
-// Devuelve JSON para que el JS pueda mostrar el resultado
 // =============================================================
+// GUARDAR SOCIO — Iron Habit Gym (Formulario multipart/FormData)
+// Solo admin y recepcion.
+// =============================================================
+require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/api/core/Response.php';
+require_once __DIR__ . '/api/core/Auth.php';
+require_once __DIR__ . '/api/core/SocioValidador.php';
+require_once __DIR__ . '/api/core/SocioRepositorio.php';
 
-header("Content-Type: application/json; charset=utf-8");
-
-// Permite que el JS del mismo dominio haga fetch a este archivo
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST");
-
-include("conexion.php");
-
-// Solo aceptamos peticiones POST
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(["exito" => false, "mensaje" => "Método no permitido."]);
-    exit;
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    Response::error('Método no permitido.', 405);
 }
 
-// ── Leemos y saneamos los datos enviados por el formulario ──
-$nombre      = trim($_POST['nombre_completo']  ?? '');
-$telefono    = trim($_POST['telefono']         ?? '');
-$email       = trim($_POST['email']            ?? '');
-$membresia   = trim($_POST['membresia']        ?? '');
-$fecha       = trim($_POST['fecha']            ?? '');
-$estado      = trim($_POST['estado']           ?? 'Activo');
-$peso        = $_POST['peso']        !== '' ? floatval($_POST['peso'])        : null;
-$estatura    = $_POST['estatura']    !== '' ? floatval($_POST['estatura'])    : null;
-$grasa       = $_POST['grasa']       !== '' ? floatval($_POST['grasa'])       : null;
-$musculo     = $_POST['musculo']     !== '' ? floatval($_POST['musculo'])     : null;
-$antecedentes = trim($_POST['antecedentes'] ?? '');
+Auth::requerirRol(Rol::Admin, Rol::Recepcion);
 
-// ── Validación mínima del lado del servidor ──
-if ($nombre === '' || $email === '') {
-    echo json_encode(["exito" => false, "mensaje" => "Nombre y correo son obligatorios."]);
-    exit;
-}
-
-// ── Sentencia preparada (protege contra inyección SQL) ──
-$sql = "INSERT INTO socios 
-        (nombre_completo, telefono, email, membresia, fecha_ingreso, estado,
-         peso, estatura, grasa, musculo, antecedentes)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-$stmt = mysqli_prepare($conexion, $sql);
-
-if (!$stmt) {
-    echo json_encode(["exito" => false, "mensaje" => "Error preparando consulta: " . mysqli_error($conexion)]);
-    exit;
-}
-
-// s = string, d = double (decimal)
-mysqli_stmt_bind_param(
-    $stmt,
-    "ssssssdddds",
-    $nombre, $telefono, $email, $membresia, $fecha, $estado,
-    $peso, $estatura, $grasa, $musculo, $antecedentes
-);
-
-if (mysqli_stmt_execute($stmt)) {
-    $nuevo_id = mysqli_insert_id($conexion);
-    echo json_encode([
-        "exito"   => true,
-        "mensaje" => "Socio registrado correctamente en la base de datos.",
-        "id"      => $nuevo_id
+try {
+    $datos = SocioValidador::validar([
+        'nombre_completo' => $_POST['nombre_completo'] ?? '',
+        'telefono'        => $_POST['telefono'] ?? '',
+        'email'           => $_POST['email'] ?? '',
+        'membresia'       => $_POST['membresia'] ?? '',
+        'fecha_ingreso'   => $_POST['fecha'] ?? ($_POST['fecha_ingreso'] ?? ''),
+        'estado'          => $_POST['estado'] ?? '',
+        'peso'            => $_POST['peso'] ?? null,
+        'estatura'        => $_POST['estatura'] ?? null,
+        'grasa'           => $_POST['grasa'] ?? null,
+        'musculo'         => $_POST['musculo'] ?? null,
+        'antecedentes'    => $_POST['antecedentes'] ?? '',
     ]);
-} else {
-    echo json_encode([
-        "exito"   => false,
-        "mensaje" => "Error al guardar: " . mysqli_stmt_error($stmt)
-    ]);
-}
 
-mysqli_stmt_close($stmt);
-mysqli_close($conexion);
+    $nuevoId = SocioRepositorio::crear($conexion, $datos);
+
+    Response::json([
+        'exito'   => true,
+        'datos'   => ['id' => $nuevoId],
+        'mensaje' => 'Socio registrado correctamente en la base de datos.',
+        'id'      => $nuevoId,
+    ], 201);
+} catch (InvalidArgumentException $e) {
+    Response::error($e->getMessage(), 422);
+} catch (mysqli_sql_exception $e) {
+    if ((int) $e->getCode() === 1062) {
+        Response::error('Ya existe un socio registrado con ese correo electrónico.', 409);
+    }
+    Response::interno($e, 'guardar');
+} catch (Throwable $e) {
+    Response::interno($e, 'guardar');
+}

@@ -14,7 +14,7 @@
   <div id="layout-register" class="page-layout active-layout">
     <main class="login-section">
       <div class="login-card">
-        
+
         <!-- Identidad de Marca -->
         <div class="login-logo">
           <img src="logo-icon.png" alt="Logo de Iron Habit Gym" class="login-logo-img">
@@ -24,25 +24,25 @@
         <!-- Encabezado de Sección -->
         <header class="login-header">
           <h1>Crear cuenta</h1>
-          <p>Regístrate para administrar tu gimnasio</p>
+          <p>Crea tu cuenta de socio en Iron Habit Gym</p>
         </header>
 
         <!-- Formulario de Registro -->
         <form id="form-registro" novalidate aria-label="Formulario de creación de cuenta">
-          
+
           <!-- Nombre Completo -->
           <div class="login-group">
             <label for="reg-nombre">Nombre completo</label>
-            <input 
-              type="text" 
-              id="reg-nombre" 
-              name="reg-nombre" 
-              class="auth-input-clean" 
-              placeholder="Nombre y apellido" 
+            <input
+              type="text"
+              id="reg-nombre"
+              name="reg-nombre"
+              class="auth-input-clean"
+              placeholder="Nombre y apellido"
               data-input-mode="texto"
               pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]+"
               title="Solo se permite texto (letras y espacios)"
-              required 
+              required
               autocomplete="name"
               aria-describedby="err-reg-nombre">
             <small class="field-error-msg" id="err-reg-nombre" role="alert"></small>
@@ -53,12 +53,12 @@
             <label for="reg-email">Correo electronico</label>
             <div class="input-with-icon">
               <i class="ti ti-mail" aria-hidden="true"></i>
-              <input 
-                type="email" 
-                id="reg-email" 
-                name="reg-email" 
-                placeholder="correo@ejemplo.com" 
-                required 
+              <input
+                type="email"
+                id="reg-email"
+                name="reg-email"
+                placeholder="correo@ejemplo.com"
+                required
                 autocomplete="email"
                 aria-describedby="err-reg-email"
                 spellcheck="false">
@@ -71,19 +71,19 @@
             <label for="reg-password">Contraseña</label>
             <div class="input-with-icon">
               <i class="ti ti-lock" aria-hidden="true"></i>
-              <input 
-                type="password" 
-                id="reg-password" 
-                name="reg-password" 
-                placeholder="••••••••" 
-                required 
-                minlength="6"
+              <input
+                type="password"
+                id="reg-password"
+                name="reg-password"
+                placeholder="••••••••"
+                required
+                minlength="8"
                 autocomplete="new-password"
                 aria-describedby="err-reg-password">
-              <button 
-                type="button" 
-                class="eye-toggle-btn" 
-                aria-label="Mostrar contraseña" 
+              <button
+                type="button"
+                class="eye-toggle-btn"
+                aria-label="Mostrar contraseña"
                 aria-pressed="false"
                 data-target="reg-password">
                 <i class="ti ti-eye" aria-hidden="true"></i>
@@ -97,19 +97,19 @@
             <label for="reg-password-confirm">Repetir contraseña</label>
             <div class="input-with-icon">
               <i class="ti ti-lock" aria-hidden="true"></i>
-              <input 
-                type="password" 
-                id="reg-password-confirm" 
-                name="reg-password-confirm" 
-                placeholder="••••••••" 
-                required 
-                minlength="6"
+              <input
+                type="password"
+                id="reg-password-confirm"
+                name="reg-password-confirm"
+                placeholder="••••••••"
+                required
+                minlength="8"
                 autocomplete="new-password"
                 aria-describedby="err-reg-password-confirm">
-              <button 
-                type="button" 
-                class="eye-toggle-btn" 
-                aria-label="Mostrar confirmación de contraseña" 
+              <button
+                type="button"
+                class="eye-toggle-btn"
+                aria-label="Mostrar confirmación de contraseña"
                 aria-pressed="false"
                 data-target="reg-password-confirm">
                 <i class="ti ti-eye" aria-hidden="true"></i>
@@ -130,10 +130,10 @@
           </div>
 
           <!-- Botón Oficial de Google -->
-          <a href="google-login.php" 
-             class="btn-google-auth" 
-             id="btn-google-register" 
-             role="button" 
+          <a href="google-login.php"
+             class="btn-google-auth"
+             id="btn-google-register"
+             role="button"
              aria-label="Registrarse con Google"
              style="display: flex; align-items: center; justify-content: center; gap: 0.65rem; width: 100%; height: 2.875rem; padding: 0 1rem; background-color: #ffffff; color: #1f2937; border: 1.5px solid #d1d5db; border-radius: var(--radius-sm, 8px); font-weight: 700; font-size: 0.92rem; text-decoration: none; box-sizing: border-box; box-shadow: 0 1px 3px rgba(0,0,0,0.06); cursor: pointer; transition: all 0.2s ease;">
             <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" style="flex-shrink: 0; display: block;">
@@ -162,6 +162,7 @@
 
   <script src="js/storage.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/session.js"></script>
   <script src="js/registro.js"></script>
 </body>
 </html>

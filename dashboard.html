@@ -66,8 +66,8 @@
         <div class="sidebar-user">
           <div class="sidebar-user-avatar" id="current-user-avatar">YV</div>
           <div class="sidebar-user-info">
-            <p class="sidebar-user-name" id="current-user-name">Yerson Valera</p>
-            <p class="sidebar-user-role" id="current-user-role">Administrador</p>
+            <p class="sidebar-user-name" id="current-user-name">Usuario</p>
+            <p class="sidebar-user-role" id="current-user-role">Socio</p>
           </div>
         </div>
       </aside>
@@ -127,15 +127,18 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- ==========================================================================
+<!-- ==========================================================================
      SCRIPTS
      storage.js  -> "base de datos" simulada en localStorage
      common.js   -> utilidades compartidas (tema, toasts, validación, sesión)
+     session.js  -> helpers de sesión y permisos UI
      dashboard.js -> shell: sidebar, cargador maestro (fetch), History API
      sections/*  -> lógica propia de cada pestaña (se ejecuta tras insertar su HTML)
      ========================================================================== -->
-  <script src="js/storage.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/storage.js"></script>
+  
+  <script src="js/session.js"></script>
   <script src="js/sections/kpis.js"></script>
   <script src="js/sections/socios.js"></script>
   <script src="js/sections/mensualidades.js"></script>

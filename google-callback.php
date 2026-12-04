@@ -7,10 +7,9 @@
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/api/core/Auth.php';
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+Auth::iniciarSesion();
 
 // 1. Manejo de error si el usuario canceló el acceso en Google
 if (isset($_GET['error'])) {
@@ -115,7 +114,7 @@ $sqlCreateTable = "CREATE TABLE IF NOT EXISTS usuarios (
     nombre VARCHAR(150) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     avatar VARCHAR(500) NULL,
-    rol VARCHAR(50) NOT NULL DEFAULT 'Administrador',
+    rol VARCHAR(50) NOT NULL DEFAULT 'socio',
     estado VARCHAR(20) NOT NULL DEFAULT 'Activo',
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -146,20 +145,22 @@ if ($usuarioExistente) {
     mysqli_stmt_execute($stmtUpdate);
     mysqli_stmt_close($stmtUpdate);
 
+    $rolNormalizado = (Rol::normalizar($usuarioExistente['rol'] ?? null) ?? Rol::SOCIO)->value;
+
     $usuarioFinal = [
         'id'        => (string)$usuarioExistente['id'],
         'google_id' => $googleId,
         'nombre'    => $usuarioExistente['nombre'],
         'email'     => $usuarioExistente['email'],
         'avatar'    => $avatar ?: $usuarioExistente['avatar'],
-        'rol'       => $usuarioExistente['rol'] ?: 'Administrador',
+        'rol'       => $rolNormalizado,
         'estado'    => $usuarioExistente['estado']
     ];
 
 } else {
-    // 8b. Si el usuario no existe: crearlo automáticamente
+    // 8b. Si el usuario no existe: crearlo automáticamente con el rol básico 'socio'
     $estadoInicial = 'Activo';
-    $rolInicial    = 'Administrador';
+    $rolInicial    = Rol::SOCIO->value;
 
     $stmtInsert = mysqli_prepare($conexion, "INSERT INTO usuarios (google_id, nombre, email, avatar, rol, estado) VALUES (?, ?, ?, ?, ?, ?)");
     mysqli_stmt_bind_param($stmtInsert, "ssssss", $googleId, $nombre, $email, $avatar, $rolInicial, $estadoInicial);
@@ -183,7 +184,9 @@ if ($usuarioExistente) {
     mysqli_stmt_close($stmtInsert);
 }
 
-// 9. Guardar sesión en el backend (PHP Session)
+// 9. Guardar sesión en el backend (PHP Session) con rol normalizado
+$datosSesion = Auth::guardarUsuarioEnSesion($usuarioFinal);
+$usuarioFinal['rol'] = $datosSesion['rol'];
 $_SESSION['is_logged_in'] = true;
 $_SESSION['active_user']  = $usuarioFinal;
 

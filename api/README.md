@@ -1,7 +1,7 @@
 # Servicios Web de Autenticación — Iron Habit Gym
 **Evidencia:** GA7-220501096-AA5-EV01  
 **Ficha:** 3186630 — SENA CSF  
-**Tecnología:** PHP 8.2 (plano) + MySQLi + MySQL / MariaDB (XAMPP)
+**Tecnología:** PHP 8.2 (plano) + MySQLi + MySQL / (XAMPP)
 
 ---
 
@@ -15,7 +15,7 @@ Servicio web RESTful liviano en formato JSON para el registro e inicio de sesió
 
 | Endpoint | Método | Formato Entrada | Parámetros | Códigos HTTP | Descripción |
 |---|---|---|---|---|---|
-| `/api/registro.php` | `POST` | `application/json` | `nombre` (string, 1-150)<br>`email` (string, email)<br>`password` (string, min 8) | **201** Created<br>**400** Bad Request<br>**405** Method Not Allowed<br>**409** Conflict<br>**500** Internal Error | Registra usuario con rol `Recepcionista` y contraseña hasheada con bcrypt. |
+| `/api/registro.php` | `POST` | `application/json` | `nombre` (string, 1-150)<br>`email` (string, email)<br>`password` (string, min 8) | **201** Created<br>**400** Bad Request<br>**405** Method Not Allowed<br>**409** Conflict<br>**500** Internal Error | Registra usuario con rol `socio` y contraseña hasheada con bcrypt. |
 | `/api/login.php` | `POST` | `application/json` | `email` (string)<br>`password` (string) | **200** OK<br>**400** Bad Request<br>**401** Unauthorized<br>**405** Method Not Allowed<br>**500** Internal Error | Valida credenciales, regenera ID de sesión y devuelve sesión autenticada. |
 
 ### Respuestas Estándar
@@ -101,7 +101,7 @@ Servicio web RESTful liviano en formato JSON para el registro e inicio de sesió
      - `samesite = 'Lax'`: protege contra ataques de falsificación de peticiones en sitios cruzados (CSRF).
 
 7. **Principio de Menor Privilegio (Rol por Defecto):**
-   - El registro público asigna automáticamente el rol `Recepcionista`. Ningún registro externo puede autoasignarse privilegios de `Administrador`.
+   - El registro público asigna automáticamente el rol `socio`. Ningún registro externo puede autoasignarse privilegios de `Administrador` o superiores.
 
 8. **Restricción de CORS y Protección de Endpoints Sensibles:**
    - Se eliminó el encabezado inseguro `Access-Control-Allow-Origin: *` de `guardar.php`.
