@@ -55,14 +55,24 @@ async function cargarSociosDesdeServidor() {
 function initTabSocios() {
   const form = document.getElementById("form-socio");
 
-  // Un socio solo consulta: se oculta el formulario y la lista ocupa todo el ancho
+  // Un socio solo consulta: se oculta el formulario, filtros y contador
   if (!puedeUI("socios.crear")) {
-    const tarjeta = form.closest(".section-card");
+    const tarjeta = form?.closest(".section-card");
     if (tarjeta) {
       tarjeta.style.display = "none";
       if (tarjeta.parentElement) tarjeta.parentElement.style.gridTemplateColumns = "1fr";
     }
+
+    const filterBar = document.getElementById("socios-filter-bar");
+    if (filterBar) filterBar.style.display = "none";
+
+    const countBadge = document.getElementById("socios-count-badge");
+    if (countBadge) countBadge.style.display = "none";
+
+    const titleEl = document.getElementById("socios-list-title");
+    if (titleEl) titleEl.textContent = "Mi Estado de Socio";
   }
+
 
   document.getElementById("socio-fecha").value = fechaHoyISO();
 
@@ -89,6 +99,11 @@ async function refrescarSocios() {
   try {
     await cargarSociosDesdeServidor();
   } catch (e) {
+    socios = [];
+    fichasCorporales = {};
+    if (typeof guardarBD === "function") {
+      guardarBD();
+    }
     mostrarToast(e.message, "error");
   }
   renderizarListaSocios();

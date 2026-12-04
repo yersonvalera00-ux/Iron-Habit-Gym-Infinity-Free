@@ -93,41 +93,38 @@
     </div>
 
     <!-- Listado Rápido de Socios y Acciones -->
-    <div class="section-card">
-      <div class="section-card-header">
-        <h3>Lista de Socios</h3>
-        <span class="section-card-header-count" id="socios-count-badge">Mostrando 0 de 0 socios</span>
-      </div>
-      <div class="socios-filter-bar" role="search" aria-label="Buscar y filtrar socios">
-        <div class="socios-search-wrap">
-          <i class="ti ti-search" aria-hidden="true"></i>
-          <input
-            type="search"
-            id="socios-search-input"
-            class="form-control-dash socios-search-input"
-            placeholder="Buscar por nombre o correo..."
-            data-input-mode="libre"
-            autocomplete="off"
-            aria-label="Buscar socio por nombre o correo">
-        </div>
-        <select
-          id="socios-filter-estado"
-          class="form-control-dash socios-filter-select"
-          aria-label="Filtrar socios por estado">
-          <option value="">Todos</option>
-          <option value="Activo">Activo</option>
-          <option value="Pendiente">Pendiente</option>
-          <option value="Vencido">Vencido</option>
-        </select>
-      </div>
-      <div class="section-card-body" style="padding: 0;">
-        <div class="mini-list" id="socios-list-body">
-          <!-- Cargado dinámicamente desde JS -->
-        </div>
-      </div>
-    </div>
-
+<div class="section-card">
+  <div class="section-card-header">
+    <h3 id="socios-list-title">Lista de Socios</h3>
+    <span class="section-card-header-count" id="socios-count-badge">Mostrando 0 de 0 socios</span>
   </div>
-
+  <div id="socios-filter-bar" class="socios-filter-bar" role="search" aria-label="Buscar y filtrar socios">
+    <div class="socios-search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="socios-search-input"
+        class="form-control-dash socios-search-input"
+        placeholder="Buscar por nombre o correo..."
+        data-input-mode="libre"
+        autocomplete="off"
+        aria-label="Buscar socio por nombre o correo">
+    </div>
+    <select
+      id="socios-filter-estado"
+      class="form-control-dash socios-filter-select"
+      aria-label="Filtrar socios por estado">
+      <option value="">Todos</option>
+      <option value="Activo">Activo</option>
+      <option value="Pendiente">Pendiente</option>
+      <option value="Vencido">Vencido</option>
+    </select>
+  </div>
+  <div class="section-card-body" style="padding: 0;">
+    <div class="mini-list" id="socios-list-body">
+      <!-- Cargado dinámicamente desde JS -->
+    </div>
+  </div>
+</div>
 
 </div>
