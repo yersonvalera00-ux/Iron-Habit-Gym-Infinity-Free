@@ -10,13 +10,17 @@ $metodo  = $_SERVER['REQUEST_METHOD'];
 $id      = isset($_GET['id']) ? (int) $_GET['id'] : null;
 $body    = json_decode(file_get_contents('php://input'), true) ?? [];
 
+$rolActual = $usuario['rol'] instanceof Rol
+    ? $usuario['rol']->value
+    : strtolower((string) ($usuario['rol'] ?? ''));
+
 switch ($metodo) {
     case 'GET':
         $sql    = 'SELECT p.*, s.nombre_completo FROM pagos p JOIN socios s ON s.id_socio = p.socio_id';
         $params = [];
         $tipos  = '';
 
-        if ($usuario['rol'] === Rol::SOCIO->value) {
+        if ($rolActual === 'socio') {
             if (empty($usuario['id_socio'])) {
                 Response::error('Tu cuenta de socio no está vinculada a un perfil.', 403);
             }
@@ -31,6 +35,9 @@ switch ($metodo) {
 
         $sql .= ' ORDER BY p.id DESC';
         $stmt = mysqli_prepare($conexion, $sql);
+        if (!$stmt) {
+            Response::error('Error al preparar consulta de pagos.', 500);
+        }
         if ($params) {
             mysqli_stmt_bind_param($stmt, $tipos, ...$params);
         }
@@ -39,12 +46,14 @@ switch ($metodo) {
         break;
 
     case 'POST':
-        Auth::requerirRol(Rol::ADMIN, Rol::RECEPCION);
+        if (!in_array($rolActual, ['admin', 'recepcion'], true)) {
+            Response::error('No tienes permiso para realizar esta acción.', 403);
+        }
 
         $socioId    = (int) ($body['socio_id'] ?? 0);
         $monto      = (int) ($body['monto'] ?? 0);
-        $metodoPago = trim($body['metodo'] ?? '');
-        $fecha      = trim($body['fecha_pago'] ?? date('Y-m-d'));
+        $metodoPago = trim((string) ($body['metodo'] ?? ''));
+        $fecha      = trim((string) ($body['fecha_pago'] ?? date('Y-m-d')));
 
         if ($socioId <= 0 || $monto <= 0 || $metodoPago === '') {
             Response::error('socio_id, monto (>0) y metodo son obligatorios.', 422);
@@ -56,11 +65,17 @@ switch ($metodo) {
                 $conexion,
                 'INSERT INTO pagos (socio_id, monto, metodo, fecha_pago) VALUES (?, ?, ?, ?)'
             );
+            if (!$stmt) {
+                throw new Exception('Error al preparar inserción de pago.');
+            }
             mysqli_stmt_bind_param($stmt, 'iiss', $socioId, $monto, $metodoPago, $fecha);
             mysqli_stmt_execute($stmt);
             $nuevoId = mysqli_insert_id($conexion);
 
             $stmt2 = mysqli_prepare($conexion, "UPDATE socios SET estado = 'Activo' WHERE id_socio = ?");
+            if (!$stmt2) {
+                throw new Exception('Error al preparar actualización de estado del socio.');
+            }
             mysqli_stmt_bind_param($stmt2, 'i', $socioId);
             mysqli_stmt_execute($stmt2);
 
@@ -82,13 +97,18 @@ switch ($metodo) {
         break;
 
     case 'DELETE':
-        Auth::requerirRol(Rol::ADMIN);
+        if ($rolActual !== 'admin') {
+            Response::error('No tienes permiso para realizar esta acción.', 403);
+        }
 
         if (!$id) {
             Response::error('Falta ?id=', 422);
         }
 
         $stmt = mysqli_prepare($conexion, 'DELETE FROM pagos WHERE id = ?');
+        if (!$stmt) {
+            Response::error('Error al preparar anulación de pago.', 500);
+        }
         mysqli_stmt_bind_param($stmt, 'i', $id);
         mysqli_stmt_execute($stmt);
 

@@ -4,17 +4,17 @@
      ---------------------------------------------------------------- -->
 <div id="tab-configuracion" class="dashboard-tab-content">
 
-  <div class="grid-form split-form-1-1" style="align-items: start;">
+  <div id="config-grid" class="grid-form split-form-1-1" style="align-items: start;">
 
-    <!-- Perfil del administrador -->
+    <!-- Perfil del usuario / socio -->
     <div class="section-card">
       <div class="section-card-header">
-        <h3>Perfil de Administrador</h3>
+        <h3 id="conf-perfil-titulo">Perfil de Administrador</h3>
       </div>
       <div class="section-card-body">
         <form id="form-config-perfil" novalidate>
           <div class="form-group">
-            <label for="conf-nombre" class="form-label">Nombre del Administrador</label>
+            <label for="conf-nombre" id="conf-nombre-label" class="form-label">Nombre del Administrador</label>
             <input type="text" id="conf-nombre" name="conf-nombre" class="form-control-dash" data-input-mode="texto" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]+" title="Solo se permite texto (letras y espacios)" required>
           </div>
           <div class="form-group">
@@ -31,7 +31,7 @@
     </div>
 
     <!-- Configuración General del Centro Deportivo -->
-    <div class="section-card">
+    <div class="section-card" data-solo-admin="true" style="display: none;">
       <div class="section-card-header">
         <h3>Precios de Membresías (Actualizar tarifas)</h3>
       </div>

@@ -70,9 +70,21 @@ function initTabSocios() {
     if (countBadge) countBadge.style.display = "none";
 
     const titleEl = document.getElementById("socios-list-title");
-    if (titleEl) titleEl.textContent = "Mi Estado de Socio";
-  }
+    if (titleEl) titleEl.textContent = "Estado de mi Membresía";
 
+    const topbarTitle = document.getElementById("topbar-section-title");
+    if (topbarTitle) topbarTitle.innerText = "Mi Cuenta y Membresía";
+
+    const navSocio = document.querySelector('.sidebar-link[data-tab="tab-socios"]');
+    if (navSocio) {
+      const icono = navSocio.querySelector("i");
+      if (icono) {
+        navSocio.replaceChildren(icono, document.createTextNode(" Mi Membresía"));
+      } else {
+        navSocio.innerHTML = `<i class="ti ti-users"></i> Mi Membresía`;
+      }
+    }
+  }
 
   document.getElementById("socio-fecha").value = fechaHoyISO();
 

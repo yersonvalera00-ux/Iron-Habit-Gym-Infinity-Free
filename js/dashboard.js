@@ -27,13 +27,24 @@ function tabsPermitidas() {
   const todas = Object.keys(registroSecciones);
   if (puedeUI("usuarios.gestionar")) return todas;                              // admin
   if (puedeUI("socios.ver")) return todas.filter(t => t !== "tab-configuracion"); // recepcion
-  return ["tab-socios"];                                                         // socio: solo lo suyo
+  return ["tab-socios", "tab-configuracion"];                                     // socio: membresía y su perfil
 }
 
 function aplicarRolEnMenu() {
   const permitidas = tabsPermitidas();
+  const esSocio = !puedeUI("usuarios.gestionar") && !puedeUI("socios.ver");
+
   document.querySelectorAll(".sidebar-link[data-tab]").forEach(btn => {
     btn.style.display = permitidas.includes(btn.dataset.tab) ? "" : "none";
+    if (btn.dataset.tab === "tab-socios") {
+      const etiqueta = esSocio ? "Mi Membresía" : "Socios (Clientes)";
+      const icono = btn.querySelector("i");
+      if (icono) {
+        btn.replaceChildren(icono, document.createTextNode(" " + etiqueta));
+      } else {
+        btn.innerHTML = `<i class="ti ti-users"></i> ${etiqueta}`;
+      }
+    }
   });
 }
 
@@ -65,7 +76,30 @@ async function cargarSeccion(tabId, { pushState = true } = {}) {
     document.querySelectorAll(".sidebar-link[data-tab]").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.tab === tabId);
     });
-    document.getElementById("topbar-section-title").innerText = seccion.titulo;
+
+    const esSocio = !puedeUI("usuarios.gestionar") && !puedeUI("socios.ver");
+    const tituloSeccion = (tabId === "tab-socios" && esSocio)
+      ? "Mi Cuenta y Membresía"
+      : (tabId === "tab-configuracion" && esSocio)
+        ? "Mi Perfil"
+        : seccion.titulo;
+    document.getElementById("topbar-section-title").innerText = tituloSeccion;
+
+    if (tabId === "tab-configuracion") {
+      document.querySelectorAll('#tab-configuracion [data-solo-admin="true"]').forEach(el => {
+        el.style.display = esSocio ? "none" : "";
+      });
+      if (esSocio) {
+        const grid = document.getElementById("config-grid");
+        if (grid) grid.style.gridTemplateColumns = "1fr";
+
+        const tituloPerfil = document.getElementById("conf-perfil-titulo");
+        if (tituloPerfil) tituloPerfil.textContent = "Editar Mi Perfil";
+
+        const labelNombre = document.getElementById("conf-nombre-label");
+        if (labelNombre) labelNombre.textContent = "Nombre Completo";
+      }
+    }
 
     seccion.init();
 
@@ -100,7 +134,13 @@ window.addEventListener("popstate", (event) => {
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // La sesión válida la decide el servidor, no localStorage
+  // 1. Pintar y filtrar de inmediato con la sesión local para evitar parpadeo al recargar
+  if (usuarioActivo()) {
+    pintarDatosUsuarioActivo();
+    aplicarRolEnMenu();
+  }
+
+  // 2. La sesión válida la decide el servidor, no localStorage
   const usuario = await verificarSesionServidor();
   if (!usuario) {
     window.location.href = "login.html";

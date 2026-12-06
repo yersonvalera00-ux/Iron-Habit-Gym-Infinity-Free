@@ -69,4 +69,29 @@
 
   </div>
 
+  <!-- Modal Comprobante de Pago Tipo Factura -->
+  <div id="modal-comprobante-pago" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="comprobante-modal-title">
+    <div class="modal-card comprobante-modal-card">
+      <div class="modal-header no-print">
+        <h3 id="comprobante-modal-title">Comprobante de Pago</h3>
+        <button type="button" class="modal-close-btn" id="btn-cerrar-comprobante-x" aria-label="Cerrar comprobante">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body comprobante-modal-body" id="comprobante-pago-contenido">
+        <!-- Renderizado dinámicamente desde mensualidades.js -->
+      </div>
+
+      <div class="modal-footer no-print">
+        <button type="button" class="btn-dash btn-dash-primary" id="btn-imprimir-comprobante">
+          <i class="ti ti-printer"></i> Imprimir / Guardar PDF
+        </button>
+        <button type="button" class="btn-dash btn-dash-secondary" id="btn-cerrar-comprobante">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
 </div>

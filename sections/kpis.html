@@ -64,24 +64,4 @@
     </div>
   </div>
 
-  <!-- Panel Informativo: Alimentación a Base de Datos (Explicación para el SENA) -->
-  <div class="section-card">
-    <div class="section-card-header">
-      <h3><i class="ti ti-database" style="color: var(--accent);"></i> Explicación de Alimentación a Base de Datos (MySQL)</h3>
-    </div>
-    <div class="section-card-body">
-      <p style="font-size: 0.9rem; margin-bottom: 1rem;">Para el proyecto <strong>SENA</strong>, los datos de esta interfaz se registran actualmente en el navegador (<code>localStorage</code>). Al presionar cualquier botón de guardado (Registrar Socio, Registrar Pago, Asignar Rutina), la aplicación ejecuta internamente una función que simula una sentencia <strong>INSERT/UPDATE</strong> de SQL. A continuación puedes ver la equivalencia del flujo real:</p>
-
-      <div class="db-info-panel-box">
-        <div class="db-info-header"><i class="ti ti-code"></i> Consulta SQL ejecutada en simulación (MySQL Workbench):</div>
-        <div class="db-info-body">
-          <p>Cuando guardas información en esta interfaz web, el backend recibiría los datos y ejecutaría en MySQL Workbench:</p>
-          <div class="db-query-preview" id="db-sql-console">
--- Esperando interacción con los formularios de gestión...
--- Registra un socio o realiza un pago para ver la consulta SQL simulada aquí en tiempo real.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
 </div>

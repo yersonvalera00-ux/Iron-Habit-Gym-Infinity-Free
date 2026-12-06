@@ -2319,3 +2319,235 @@ textarea.form-control-dash {
     flex: 1 1 100%;
   }
 }
+
+/* --------------------------------------------------------------------------
+   11. COMPROBANTE DE PAGO TIPO FACTURA E IMPRESIÓN (@media print)
+   -------------------------------------------------------------------------- */
+.comprobante-modal-card {
+  max-width: 34rem;
+}
+
+.recibo-factura {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+}
+
+.recibo-factura-top {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  color: #ffffff;
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.recibo-factura-top h4 {
+  color: #ffffff;
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.recibo-factura-top p {
+  font-size: 0.8rem;
+  opacity: 0.9;
+  margin: 0.15rem 0 0;
+}
+
+.recibo-factura-meta {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.recibo-folio-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.recibo-factura-meta small {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+
+.recibo-factura-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  border-bottom: 1px dashed var(--input-border);
+}
+
+.recibo-campo-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.recibo-campo-valor {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0.15rem 0 0.6rem;
+}
+
+.recibo-campo-valor:last-child {
+  margin-bottom: 0;
+}
+
+.recibo-estado-tag {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+
+.recibo-detalle-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.recibo-detalle-tabla th {
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0.75rem 1.35rem 0.5rem;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.recibo-detalle-tabla td {
+  padding: 0.75rem 1.35rem;
+  color: var(--text-sub);
+  border-bottom: 1px solid var(--card-border);
+}
+
+.recibo-text-right {
+  text-align: right !important;
+}
+
+.recibo-total-box {
+  margin: 1rem 1.35rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-input);
+  border: 1px solid var(--card-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+.recibo-total-monto {
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.recibo-pie-nota {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding: 0.9rem 1.35rem 1.2rem;
+  margin: 0;
+}
+
+@media (max-width: 40em) {
+  .recibo-factura-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .recibo-factura-meta {
+    text-align: left;
+  }
+  .recibo-factura-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body,
+  body.dark,
+  .dashboard-container,
+  .dashboard-wrapper,
+  .main-content,
+  .dashboard-view-panel {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .toast-container,
+  .no-print,
+  #tab-mensualidades > *:not(#modal-comprobante-pago),
+  #dashboard-view-panel > *:not(#tab-mensualidades) {
+    display: none !important;
+  }
+
+  #modal-comprobante-pago,
+  #modal-comprobante-pago.active-modal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+  }
+
+  .comprobante-modal-card {
+    max-width: 100% !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .comprobante-modal-body {
+    padding: 0 !important;
+  }
+
+  .recibo-factura {
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .recibo-factura-top {
+    background: #6d28d9 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .recibo-total-box {
+    background: #f8fafc !important;
+    color: #111827 !important;
+  }
+
+  .recibo-total-monto {
+    color: #6d28d9 !important;
+  }
+}
